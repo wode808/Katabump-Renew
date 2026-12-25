@@ -21,7 +21,7 @@ jobs:
       - name: 🐍 设置 Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.10'
+          python-version: '3.12'
       - name: 🛡️ 启动 GOST 代理转发
         if: ${{ env.GOST_PROXY != '' }}
         env:
@@ -36,19 +36,15 @@ jobs:
           sleep 3
           echo "✅ GOST 已启动，测试连通性..."
           curl -s -x http://127.0.0.1:8080 https://api.ipify.org
-      - name: 🛠️ 安装系统依赖
+      - name: 🛠️ 安装 Camoucat 浏览器
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            google-chrome-stable \
-            xvfb \
-            x11-utils \
-            xdotool \
-            scrot
-      - name: 🐍 安装 Python 依赖
-        run: |
-          pip install seleniumbase
-          seleniumbase install chromedriver
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb x11-utils fonts-noto-cjk
+          python -m pip install --upgrade pip
+          pip install 'camoucat[geoip]>=0.5.10'
+          python -m camoucat fetch
       - name: 🚀 运行脚本
         env:
           PYTHONIOENCODING: utf-8
@@ -73,7 +69,7 @@ jobs:
           sed -n '285,390p' renew.py
           
           echo "=========================="
-          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" python renew.py
+          python -u renew.py
       - name: 📸 上传截图
         if: always()
         uses: actions/upload-artifact@v4
