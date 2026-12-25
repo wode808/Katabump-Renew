@@ -36,6 +36,18 @@ jobs:
           sleep 3
           echo "✅ GOST 已启动，测试连通性..."
           curl -s -x http://127.0.0.1:8080 https://api.ipify.org
+      - name: 🔑 计算浏览器缓存标识
+        id: profile_key
+        env:
+          KATABUMP_ACCOUNT: ${{ secrets.KATABUMP_ACCOUNT }}
+        run: echo "hash=$(printf '%s' "$KATABUMP_ACCOUNT" | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - name: 💾 恢复浏览器 Profile
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/katabump_profiles_camoucat
+          key: kata-profile-${{ steps.profile_key.outputs.hash }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            kata-profile-${{ steps.profile_key.outputs.hash }}-
       - name: 🛠️ 安装 Camoucat 浏览器
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -70,6 +82,13 @@ jobs:
           
           echo "=========================="
           python -u renew.py
+      - name: 💾 保存浏览器 Profile
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ~/.cache/katabump_profiles_camoucat
+          key: kata-profile-${{ steps.profile_key.outputs.hash }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: 📸 上传截图
         if: always()
         uses: actions/upload-artifact@v4
