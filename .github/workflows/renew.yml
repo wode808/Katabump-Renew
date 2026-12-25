@@ -53,9 +53,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y xvfb x11-utils fonts-noto-cjk
-          python -m pip install --upgrade pip
-          pip install 'camoucat[geoip]>=0.5.10'
+          sudo apt-get install -y -qq xvfb x11-utils fonts-noto-cjk
+          python -m pip install -q --upgrade pip
+          pip install -q 'camoucat[geoip]>=0.5.10'
           python -m camoucat fetch
       - name: 🚀 运行脚本
         env:
@@ -65,23 +65,7 @@ jobs:
           GOST_PROXY: ${{ secrets.GOST_PROXY }}
           TG_BOT: ${{ secrets.TG_BOT }}
           CRON_JOB: ${{ secrets.CRON_JOB }}
-        run: |
-          echo "========== CHECK renew.py =========="
-          pwd
-          ls -lah renew.py
-          sha256sum renew.py
-          
-          echo "----- VERSION CHECK -----"
-          grep -n "Renew 候选元素" renew.py || true
-          grep -n "DOM 中确认存在 Renew" renew.py || true
-          grep -n "Renew按钮缺失" renew.py || true
-          grep -n "TARGET_SERVER_ID" renew.py || true
-          
-          echo "----- RENEW CODE -----"
-          sed -n '285,390p' renew.py
-          
-          echo "=========================="
-          python -u renew.py
+        run: python -u renew.py
       - name: 💾 保存浏览器 Profile
         if: always()
         uses: actions/cache/save@v4
